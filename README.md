@@ -17,7 +17,7 @@ Conforme fait le tri en quelques secondes :
 | 🏢 **Mon espace** | Profil d’entreprise (nom, logo, marques de commerce), historique de toutes les analyses, courbe de progrès, plusieurs entreprises pour les agences, sauvegarde par fichier. |
 | 🧾 **Rapport PDF** | Daté, au nom et au logo de l’entreprise, à garder au dossier. |
 | 📬 **Veille hebdomadaire** | GitHub Actions revérifie chaque client le lundi et envoie par courriel (Resend) ce qui a changé. |
-| 🔑 **Licences** | Paiement par Stripe Payment Links, clés de licence signées (ECDSA P-256) vérifiées hors ligne : aucun serveur à payer. |
+| 🔑 **Abonnements** | Stripe Billing (Payment Links + portail client). Un robot planifié lit les événements Stripe et envoie des clés de licence signées (ECDSA P-256), vérifiées hors ligne : aucun serveur à payer. |
 
 Les marques de commerce se mettent de côté d’un toucher : elles peuvent rester dans une autre langue, mais les mots génériques restent visés.
 
@@ -42,7 +42,7 @@ Le guide du propriétaire (paiements, licences, veille, extension) : [docs/ADMIN
 
 ```bash
 python3 -m http.server   # puis http://localhost:8000
-npm test                 # 44 tests, Node ≥ 18
+npm test                 # 51 tests, Node ≥ 18
 python3 tools/build_lexicon.py   # régénère le lexique (pip install wordfreq)
 ```
 
