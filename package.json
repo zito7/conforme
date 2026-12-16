@@ -1,0 +1,9 @@
+{
+  "name": "conforme",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vérificateur Loi 96 : étiquettes, affiches et catalogues, dans le navigateur.",
+  "author": "Joseph Lenz",
+  "license": "UNLICENSED",
+  "scripts": { "test": "node --test" }
+}
