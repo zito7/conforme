@@ -14,6 +14,8 @@ const tx=k=>MSG[lang][k]??(lang==="en"?EN[k]:FRT[k])??k;
 const COL={fr:"#1f6feb",en:"#d7192d",mark:"#7d8597"};
 const LVL={pass:"#08703c",warn:"#9a5b00",fail:"#d7192d",unknown:"#5b6478"};
 const S=ConformeStore,L=ConformeLicence,CFG=ConformeConfig;
+const safeUrl=u=>typeof u==="string"&&/^https?:\/\//i.test(u)?u:"#";
+const vtext=a=>{const k=a.key&&MSG[lang][a.key];return Array.isArray(k)?k:[m(a.level)||m("fail"),""]};
 
 // 💾 ---------- state ----------
 let state=null,lic={valid:false,plan:"free"};
@@ -118,7 +120,11 @@ $("copy").addEventListener("click",async()=>{if(!rep)return;const lines=[m("rep"
 
 // 🌐 ---------- website ----------
 let site=null;
-function loadSite(result,save){if(!result||!Array.isArray(result.pages))return;
+function cleanSite(r){if(!r||typeof r!=="object"||!Array.isArray(r.pages))return null;const s=v=>typeof v==="string"?v:"";
+ const pages=r.pages.slice(0,5000).filter(p=>p&&safeUrl(p.url)!=="#").map(p=>({url:p.url.slice(0,2000),title:s(p.title).slice(0,200),lang:s(p.lang).slice(0,5),words:+p.words||0,frShare:typeof p.frShare==="number"?p.frShare:null,kind:["fr","en","mixed"].includes(p.kind)?p.kind:"mixed",
+  alternates:p.alternates&&typeof p.alternates==="object"?Object.fromEntries(Object.entries(p.alternates).filter(([k,v])=>/^[a-z]{2}$/.test(k)&&safeUrl(v)!=="#")):{},english:Array.isArray(p.english)?p.english.filter(x=>typeof x==="string").slice(0,40).map(x=>x.slice(0,400)):[]}));
+ return {origin:safeUrl(r.origin)==="#"?"":r.origin.slice(0,200),start:safeUrl(r.start)==="#"?"":r.start,date:s(r.date),pages}}
+function loadSite(result,save){result=cleanSite(result);if(!result)return;
  const max=lim().sitePages;let pages=result.pages;
  if(pages.length>max){trial(m("trialSite")(pages.length));pages=pages.slice(0,max)}else trial("");
  site={...result,pages,report:ConformeSite.siteReport(pages)};renderSite();
@@ -126,8 +132,8 @@ function loadSite(result,save){if(!result||!Array.isArray(result.pages))return;
  openTab("site")}
 function renderSite(){if(!site)return;const r=site.report;setV($("sv"),r,site.origin?"("+site.origin.replace(/^https?:\/\//,"")+")":"");$("sdetail").hidden=false;
  $("skpi").innerHTML=[[r.pages,m("kp1")],[r.frPages,m("kp2")],[Math.round(r.coverage*100)+" %",m("kp3")],[r.untranslatedCount,m("kp4")]].map(([a,b])=>`<div><b>${esc(a)}</b><small>${esc(b)}</small></div>`).join("");
- $("smissing").innerHTML=r.missing.length?r.missing.map(u=>`<li><a href="${esc(u)}" rel="noopener">${esc(u)}</a></li>`).join(""):`<li>${esc(m("none"))}</li>`;
- $("suntr").innerHTML=r.untranslated.length?r.untranslated.map(p=>`<div class="unt"><a href="${esc(p.url)}" rel="noopener">${esc(p.url)}</a>${p.sentences.slice(0,6).map(t=>`<q>${esc(t)}</q>`).join("")}</div>`).join(""):`<p class="hint">${esc(m("none"))}</p>`}
+ $("smissing").innerHTML=r.missing.length?r.missing.map(u=>`<li><a href="${esc(safeUrl(u))}" rel="noopener">${esc(u)}</a></li>`).join(""):`<li>${esc(m("none"))}</li>`;
+ $("suntr").innerHTML=r.untranslated.length?r.untranslated.map(p=>`<div class="unt"><a href="${esc(safeUrl(p.url))}" rel="noopener">${esc(p.url)}</a>${p.sentences.slice(0,6).map(t=>`<q>${esc(t)}</q>`).join("")}</div>`).join(""):`<p class="hint">${esc(m("none"))}</p>`}
 function siteAnalysis(){const r=site.report;return {type:"site",name:(site.origin||"").replace(/^https?:\/\//,""),level:r.level,key:r.key,summary:{pages:r.pages,frPages:r.frPages,enPages:r.enPages,coverage:r.coverage,untranslatedCount:r.untranslatedCount},details:{missing:r.missing.slice(0,200),untranslated:r.untranslated.slice(0,60).map(p=>({url:p.url,sentences:p.sentences.slice(0,8)}))}}}
 // 🧪 sample: a real crawl of a small invented shop held in memory
 const DEMO=(()=>{const P=(l,t,b,x="")=>`<html lang="${l}"><head><title>${t}</title>${x}</head><body>${b}</body></html>`,o="https://boutique-exemple.ca";return {o,pages:{
@@ -148,13 +154,13 @@ window.addEventListener("message",e=>{if(e.source===window&&e.data&&e.data.type=
 
 // 🧾 ---------- PDF report ----------
 const fmtDate=d=>new Date(d).toLocaleDateString(lang==="fr"?"fr-CA":"en-CA",{year:"numeric",month:"long",day:"numeric"});
-const typeName=t=>m(t);
+const typeName=t=>["photo","text","catalog","site"].includes(t)?m(t):"?";
 function reportHTML(a){const c=state.companies.find(x=>x.id===a.companyId)||co(),branded=lim().brandedPdf;
- const head=`<div class="rh"><div><h1>${esc(m("rTitle"))}</h1><div class="meta">${esc(m("rLaw"))} · ${esc(typeName(a.type))} · ${esc(m("rDate"))} : ${esc(fmtDate(a.date||Date.now()))}</div>${c.name?`<div style="font-size:14pt;font-weight:700;margin-top:4px">${esc(c.name)}</div>`:""}</div>${branded&&c.logo?`<img src="${esc(c.logo)}" alt="">`:""}</div>`;
- const v=a.key?m(a.key):[m(a.level),""];const verdict=`<div class="rv" style="background:${LVL[a.level]}"><b style="font-size:14pt">${esc(v[0])}</b><br>${esc(v[1]||"")}</div>`;
+ const head=`<div class="rh"><div><h1>${esc(m("rTitle"))}</h1><div class="meta">${esc(m("rLaw"))} · ${esc(typeName(a.type))} · ${esc(m("rDate"))} : ${esc(fmtDate(a.date||Date.now()))}</div>${c.name?`<div style="font-size:14pt;font-weight:700;margin-top:4px">${esc(c.name)}</div>`:""}</div>${branded&&/^data:image\//.test(c.logo||"")?`<img src="${esc(c.logo)}" alt="">`:""}</div>`;
+ const v=vtext(a);const verdict=`<div class="rv" style="background:${LVL[a.level]||LVL.unknown}"><b style="font-size:14pt">${esc(v[0])}</b><br>${esc(v[1]||"")}</div>`;
  let body=`<p><b>${esc(a.name||"")}</b></p>`;const d=a.details||{},s=a.summary||{};
  if(a.type==="photo"||a.type==="text"){
-  if(d.thumb)body+=`<img src="${esc(d.thumb)}" alt="" style="max-width:100%;max-height:260px;border:1px solid #ccc;border-radius:6px">`;
+  if(/^data:image\//.test(d.thumb||""))body+=`<img src="${esc(d.thumb)}" alt="" style="max-width:100%;max-height:260px;border:1px solid #ccc;border-radius:6px">`;
   body+=`<h2>${esc(m("rWords"))}</h2><p>${d.english&&d.english.length?d.english.map(esc).join(", "):esc(m("none"))}</p>`;
   if(d.excerpt)body+=`<h2>Texte</h2><p style="white-space:pre-wrap">${esc(d.excerpt)}</p>`}
  if(a.type==="catalog"){body+=`<p>${esc(m("pass"))} : ${s.pass||0} · ${esc(m("warn"))} : ${s.warn||0} · ${esc(m("fail"))} : ${s.fail||0}</p><h2>${esc(m("rItems"))}</h2><table><tr><th>#</th><th>${esc(tx("c2"))}</th><th>${esc(m("rFr"))}</th><th>${esc(m("rWords"))}</th></tr>${(d.items||[]).map(i=>`<tr><td>${i.row}</td><td>${esc(i.name)}</td><td>${i.fr==null?"–":Math.round(i.fr*100)+" %"}</td><td>${esc(i.english.join(", "))}</td></tr>`).join("")}</table>`}
@@ -170,10 +176,10 @@ function renderSpace(){if(!state)return;const c=co(),l=lim();
  $("coSel").innerHTML=state.companies.map(x=>`<option value="${esc(x.id)}"${x.id===c.id?" selected":""}>${esc(x.name||m("coNew"))}</option>`).join("");
  $("coDel").hidden=state.companies.length<2;
  if(document.activeElement!==$("coName"))$("coName").value=c.name||"";
- $("coLogo").hidden=!c.logo;$("logoDel").hidden=!c.logo;if(c.logo)$("coLogo").src=c.logo;
+ const lg=/^data:image\/(png|jpeg|webp);base64,/.test(c.logo||"")?c.logo:"";$("coLogo").hidden=!lg;$("logoDel").hidden=!lg;if(lg)$("coLogo").src=lg;
  $("markList").innerHTML=(c.marks||[]).map(w=>`<button class="chip mark" data-m="${esc(w)}" title="×">${esc(w)} ×</button>`).join("");
  const mine=state.analyses.filter(a=>a.companyId===c.id);
- $("histBody").innerHTML=mine.length?mine.map(a=>`<tr><td>${esc(new Date(a.date).toLocaleDateString(lang==="fr"?"fr-CA":"en-CA"))}</td><td><b>${esc(typeName(a.type))}</b><br><span class="hint">${esc(a.name||"")}</span></td><td><span class="lvl" style="background:${LVL[a.level]}">${esc(a.key?m(a.key)[0]:m(a.level))}</span></td><td><div class="hact"><button data-hp="${a.id}">PDF</button><button data-hd="${a.id}" aria-label="${esc(m("del"))}">×</button></div></td></tr>`).join(""):`<tr><td colspan="4" class="hint">${esc(m("noHist"))}</td></tr>`;
+ $("histBody").innerHTML=mine.length?mine.map(a=>`<tr><td>${esc(new Date(a.date).toLocaleDateString(lang==="fr"?"fr-CA":"en-CA"))}</td><td><b>${esc(typeName(a.type))}</b><br><span class="hint">${esc(a.name||"")}</span></td><td><span class="lvl" style="background:${LVL[a.level]||LVL.unknown}">${esc(vtext(a)[0])}</span></td><td><div class="hact"><button data-hp="${a.id}">PDF</button><button data-hd="${a.id}" aria-label="${esc(m("del"))}">×</button></div></td></tr>`).join(""):`<tr><td colspan="4" class="hint">${esc(m("noHist"))}</td></tr>`;
  const pts=mine.slice(0,24).reverse().map(a=>({s:S.score(a),a})).filter(p=>p.s!=null);
  $("chart").innerHTML=pts.map(p=>`<i title="${esc(typeName(p.a.type))} · ${p.s} %" style="height:${Math.max(3,p.s)}%;background:${p.s>=90?LVL.pass:p.s>=50?LVL.warn:LVL.fail}"><span>${p.s}</span></i>`).join("");
  $("planBadge").textContent=lic.valid?L.PLANS[lic.plan].label:m("free");$("portal").hidden=!CFG.portal;if(CFG.portal)$("portal").href=CFG.portal}

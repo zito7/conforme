@@ -48,10 +48,41 @@
   }
 
   function exportJSON(state) { return JSON.stringify({ app: "conforme", version: 1, exported: new Date().toISOString(), ...state }, null, 1); }
+  // 🛡️ a backup file is untrusted input: keep only known fields, known values, plain strings
+  const TYPES = ["photo", "text", "catalog", "site"], LEVELS = ["pass", "warn", "fail", "unknown"];
+  const str = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+  const strs = (a, max, n) => (Array.isArray(a) ? a.filter((x) => typeof x === "string").slice(0, n).map((x) => x.slice(0, max)) : []);
+  const httpUrl = (u) => (typeof u === "string" && /^https?:\/\//i.test(u) ? u.slice(0, 2000) : "");
+  const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
+  function cleanSummary(s) { const o = {}; if (s && typeof s === "object") for (const [k, v] of Object.entries(s)) if (/^[a-zA-Z]{1,30}$/.test(k)) { if (typeof v === "number" && isFinite(v)) o[k] = v; else if (typeof v === "string") o[k] = v.slice(0, 20); } return o; }
+  function cleanDetails(t, d) {
+    d = d && typeof d === "object" ? d : {};
+    const o = { english: strs(d.english, 80, 500) };
+    if (typeof d.thumb === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(d.thumb) && d.thumb.length < 600000) o.thumb = d.thumb;
+    if (d.excerpt) o.excerpt = str(d.excerpt, 1500);
+    if (Array.isArray(d.items)) o.items = d.items.slice(0, 5000).map((i) => ({ row: num(i && i.row) || 0, name: str(i && i.name, 200), level: LEVELS.includes(i && i.level) ? i.level : "unknown", fr: num(i && i.fr), english: strs(i && i.english, 80, 20) }));
+    if (Array.isArray(d.missing)) o.missing = d.missing.map(httpUrl).filter(Boolean).slice(0, 1000);
+    if (Array.isArray(d.untranslated)) o.untranslated = d.untranslated.slice(0, 200).map((p) => ({ url: httpUrl(p && p.url), sentences: strs(p && p.sentences, 400, 20) })).filter((p) => p.url);
+    return o;
+  }
   function importJSON(text) {
     const d = JSON.parse(text);
-    if (d.app !== "conforme" || !Array.isArray(d.companies) || !Array.isArray(d.analyses)) throw new Error("not a Conforme backup");
-    return { companies: d.companies, settings: d.settings || { current: d.companies[0].id }, analyses: d.analyses };
+    if (!d || d.app !== "conforme" || !Array.isArray(d.companies) || !Array.isArray(d.analyses)) throw new Error("not a Conforme backup");
+    const companies = d.companies.slice(0, 100).map((c) => ({
+      id: /^[a-z0-9]{4,40}$/i.test(c && c.id) ? c.id : uid(), name: str(c && c.name, 200),
+      logo: typeof (c && c.logo) === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(c.logo) && c.logo.length < 600000 ? c.logo : "",
+      marks: strs(c && c.marks, 80, 500),
+    }));
+    if (!companies.length) throw new Error("no company");
+    const ids = new Set(companies.map((c) => c.id));
+    const analyses = d.analyses.slice(0, 5000).filter((a) => a && TYPES.includes(a.type) && ids.has(a.companyId)).map((a) => ({
+      id: /^[a-z0-9]{4,40}$/i.test(a.id) ? a.id : uid(), companyId: a.companyId, type: a.type,
+      date: isNaN(Date.parse(a.date)) ? new Date().toISOString() : new Date(a.date).toISOString(),
+      level: LEVELS.includes(a.level) ? a.level : "unknown", key: /^[a-zA-Z]{1,30}$/.test(a.key || "") ? a.key : null,
+      name: str(a.name, 200), summary: cleanSummary(a.summary), details: cleanDetails(a.type, a.details),
+    }));
+    const s = d.settings || {};
+    return { companies, analyses, settings: { current: ids.has(s.current) ? s.current : companies[0].id, licence: str(s.licence, 2000), lang: s.lang === "en" ? "en" : s.lang === "fr" ? "fr" : "" } };
   }
 
   // 📈 one compliance score per analysis, for the progress chart (0–100)
