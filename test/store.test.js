@@ -38,3 +38,14 @@ test("the extension manifest is valid MV3 with no blanket host access", () => {
   assert.equal(m.manifest_version, 3);
   assert.ok(!m.host_permissions, "sites are requested one at a time");
 });
+
+test("delete my data really empties the workspace", async () => {
+  const st = await S.load();
+  st.companies[0].name = "À effacer";
+  S.addAnalysis(st, { type: "text", level: "pass" });
+  await S.save(st);
+  await S.wipe();
+  const fresh = await S.load();
+  assert.equal(fresh.analyses.length, 0);
+  assert.equal(fresh.companies[0].name, "");
+});

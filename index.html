@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conforme — vérificateur Loi 96</title>
 <meta name="description" content="Conforme vérifie vos étiquettes de produits, vos affiches et votre catalogue en ligne selon la Loi 96 : photo, texte ou export Shopify. Tout se passe dans votre navigateur.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1020);--ink:light-dark(#0d1220,#eef1f8);--blue:#003da5;--soft:light-dark(#eef3fb,#141b30);--line:light-dark(#d5ddeb,#27304a);--red:#d7192d;--green:#0b8a4a;--amber:#c77700;--mute:light-dark(#4f5a70,#a5afc4);--fr:#1f6feb;--en:#d7192d}
+@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-wdth-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Archivo;font-style:normal;font-display:swap;font-weight:100 900;font-stretch:62% 125%;src:url(fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1020);--ink:light-dark(#0d1220,#eef1f8);--blue:#003da5;--soft:light-dark(#eef3fb,#141b30);--line:light-dark(#d5ddeb,#27304a);--red:#d7192d;--green:#08703c;--amber:#9a5b00;--mute:light-dark(#4f5a70,#a5afc4);--fr:#1f6feb;--en:#d7192d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
@@ -18,7 +17,7 @@ h2{font-size:clamp(26px,4vw,38px);margin-bottom:12px}
 button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:2px solid currentColor;background:transparent;padding:0 16px;font-weight:700}
 button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
-.scroll{overflow-x:auto}[hidden]{display:none!important}
+.scroll{overflow-x:auto}[hidden]{display:none!important}.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -52,6 +51,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   </div>
  </div>
 </header>
+<main id="contenu">
 <div class="merci" id="merci" hidden><div class="wrap"><b data-i="merci1">Merci pour votre abonnement !</b> <span data-i="merci2">Votre clé de licence arrive par courriel d’ici 24 h. Collez-la dans Mon espace.</span></div></div>
 <div class="trial" id="trialNote" hidden><div class="wrap" id="trialText"></div></div>
 
@@ -100,8 +100,9 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
 </style>
-<section class="tool" id="outil">
+<section class="tool" id="outil" aria-labelledby="outilTitre">
  <div class="wrap">
+  <h2 class="sr" id="outilTitre" data-i="outilh">Vérifier mes inscriptions</h2>
   <div class="tabs" role="tablist">
    <button role="tab" aria-selected="true" data-tab="photo" data-i="t1">Photo d’étiquette ou d’affiche</button>
    <button role="tab" aria-selected="false" data-tab="text" data-i="t2">Texte</button>
@@ -204,6 +205,9 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
     <p class="hint" style="margin:0 0 8px" data-i="bkh">Tout est gardé dans ce navigateur. Exportez une sauvegarde pour changer d’ordinateur.</p>
     <div class="row"><button id="bkOut" data-i="bkout">Exporter</button><label class="btnlike"><input id="bkIn" type="file" accept=".json" hidden><span data-i="bkin">Importer</span></label></div>
     <pre id="bkText" class="bktext" hidden></pre>
+    <h3 style="font-size:22px;margin:22px 0 8px" data-i="delh">Effacer mes données</h3>
+    <p class="hint" style="margin:0 0 8px" data-i="delp">Supprime de ce navigateur toutes les entreprises, marques, analyses et la clé de licence. Exportez d’abord une sauvegarde si vous voulez les garder.</p>
+    <div class="row"><button id="wipe" class="danger" data-i="wipe">Effacer toutes mes données</button><button id="wipeYes" class="danger solid" data-i="wipeyes" hidden>Oui, tout effacer</button><button id="wipeNo" data-i="wipeno" hidden>Annuler</button></div>
     <p class="hint" id="bkMsg" aria-live="polite"></p>
    </div>
    <div>
@@ -211,7 +215,7 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
      <h3 style="font-size:22px;margin-bottom:8px" data-i="prog">Progrès</h3>
      <div class="chart" id="chart"></div>
      <h3 style="font-size:22px;margin:18px 0 8px" data-i="hist">Historique</h3>
-     <div class="scroll"><table class="stack"><thead><tr><th data-i="hd">Date</th><th data-i="ht">Analyse</th><th data-i="hr">Résultat</th><th></th></tr></thead><tbody id="histBody"></tbody></table></div>
+     <div class="scroll"><table class="stack"><thead><tr><th data-i="hd">Date</th><th data-i="ht">Analyse</th><th data-i="hr">Résultat</th><th><span class="sr" data-i="hact">Actions</span></th></tr></thead><tbody id="histBody"></tbody></table></div>
     </div>
    </div>
   </div>
@@ -251,6 +255,7 @@ input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:2px s
 .buy{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:0 18px;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none}
 .lvl{display:inline-block;padding:2px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 .hact{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.hact button{min-height:36px;padding:0 10px;font-size:14px}
+.danger{color:light-dark(#b3001f,#ff8a96)}.danger.solid{background:var(--red);color:#fff;border-color:var(--red)}
 .bktext{max-height:120px;overflow:auto;font-size:11px;background:var(--soft);padding:8px;border-radius:8px}
 #report{display:none}
 @page{margin:14mm}
@@ -275,7 +280,7 @@ input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:2px s
    <div class="plan hot"><span data-i="p2">PME</span><b data-i="p2p">49 $ / mois</b><ul><li data-i="p2a">Catalogue illimité</li><li data-i="p2b">Rapport PDF à garder au dossier</li><li data-i="p2c">Sites jusqu’à 200 pages</li></ul><a class="buy" id="buyPme" href="#" data-i="buy">S’abonner</a></div>
    <div class="plan"><span data-i="p3">Détaillants et agences</span><b data-i="p3p">199 $ / mois</b><ul><li data-i="p3a">Plusieurs boutiques et clients</li><li data-i="p3b">Vérification chaque semaine, alerte par courriel</li><li data-i="p3c">Sites jusqu’à 1 000 pages, jusqu’à 25 entreprises</li></ul><a class="buy" id="buyPro" href="#" data-i="buy">S’abonner</a></div>
   </div>
-  <p class="hint" style="margin-top:12px"><span data-i="pnote">Prix de lancement. Pour un essai en entreprise :</span> <a href="https://lenzjoseph.com" style="color:inherit">lenzjoseph.com</a></p>
+  <p class="hint" style="margin-top:12px"><span data-i="pnote">Prix avant taxes. Sans engagement : annulable en tout temps, en deux clics. Premier mois satisfait ou remboursé pendant 14 jours.</span> <a href="conditions.html" style="color:inherit" data-i="cgv">Conditions</a> · <a href="https://lenzjoseph.com" style="color:inherit">lenzjoseph.com</a></p>
  </div>
 </section>
 <section class="band">
@@ -290,8 +295,9 @@ input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:2px s
   <p class="hint" style="margin-top:18px" data-i="disc">Conforme est un outil d’aide, pas un avis juridique. Il ne remplace ni un avocat ni l’Office québécois de la langue française. Les règles complètes : Charte de la langue française et Règlement sur la langue du commerce et des affaires.</p>
  </div>
 </section>
+</main>
 <section id="report" aria-hidden="true"></section>
-<footer><div class="wrap">Conforme · Lenz Joseph · 2026 · <a href="confidentialite.html" style="color:inherit">Confidentialité</a></div></footer>
+<footer><div class="wrap">Conforme · Lenz Joseph · 2026 · <a href="confidentialite.html" style="color:inherit" data-i="conf">Confidentialité</a> · <a href="conditions.html" style="color:inherit" data-i="cgv2">Conditions d’utilisation et de vente</a></div></footer>
 
 <script src="src/lexicon.js"></script>
 <script src="src/conforme.js"></script>

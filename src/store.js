@@ -62,7 +62,15 @@
     return { pass: 100, warn: 50, fail: 0 }[a.level] ?? null;
   }
 
-  const api = { load, save, addAnalysis, exportJSON, importJSON, score, uid, _get: get, _set: set };
+  // 🧹 delete everything (Loi 25: right to erasure)
+  async function wipe() {
+    mem.clear();
+    const db = await open();
+    if (db) { await new Promise((res) => { const t = db.transaction(OS, "readwrite"); t.objectStore(OS).clear(); t.oncomplete = res; t.onerror = res; }); db.close(); dbp = null; }
+    if (typeof indexedDB !== "undefined") await new Promise((res) => { try { const r = indexedDB.deleteDatabase(DB); r.onsuccess = r.onerror = r.onblocked = res; } catch (e) { res(); } });
+  }
+
+  const api = { wipe, load, save, addAnalysis, exportJSON, importJSON, score, uid, _get: get, _set: set };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.ConformeStore = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
