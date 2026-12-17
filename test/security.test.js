@@ -7,10 +7,10 @@ const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
 const XSS = `<img src=x onerror=alert(1)>`;
 
 test("#3 / #13: no secret key anywhere in the published files", () => {
-  const files = ["index.html", "src/config.js", "src/app.js", "extension/background.js", "extension/popup.js", "monitor/billing.js"];
+  const files = ["index.html", "src/config.js", "src/app.js", "src/util.js", "src/store.js", "verifier.html", "src/verifier.js"];
   for (const f of files) assert.doesNotMatch(read(f), /sk_(test|live)_[A-Za-z0-9]{10}|rk_(test|live)_|re_[A-Za-z0-9]{8}_|whsec_/, f);
   assert.ok(!require("../src/config.js").publicKey.d, "private licence key must never ship");
-  for (const g of ["keys/", "*.jwk", "monitor/clients.json", "monitor/state/"]) assert.ok(read(".gitignore").includes(g), g);
+  for (const g of ["keys/", "*.jwk"]) assert.ok(read(".gitignore").includes(g), g);
 });
 
 test("#6 / #8: a forged or edited licence never unlocks a plan", async () => {
@@ -59,21 +59,29 @@ test("#11: links built from crawled or imported data only allow http(s)", () => 
 
 test("#1 / #2 / #14: no admin route, no server, no database to query", () => {
   assert.ok(!fs.existsSync(path.join(__dirname, "..", "admin")));
-  assert.doesNotMatch(read("src/app.js"), /fetch\(\s*["'`]https?:/, "the app calls no server");
 });
 
-test("extension: only its own pages can command it, and it only talks to the Conforme site", () => {
-  const m = JSON.parse(read("extension/manifest.json"));
-  assert.deepEqual(m.content_scripts[0].matches, ["https://zito7.github.io/conforme/*"]);
-  assert.ok(!m.host_permissions && !m.externally_connectable);
-  const bg = read("extension/background.js");
-  assert.match(bg, /sender\.id !== chrome\.runtime\.id/); assert.match(bg, /getURL\(""\)/);
-  assert.doesNotMatch(bg, /msg\.app/);
+test("the analysis engine is not published: no lexicon, no rules in the browser", () => {
+  for (const f of ["src/lexicon.js", "src/conforme.js", "src/site.js", "extension", "monitor"]) assert.ok(!fs.existsSync(path.join(__dirname, "..", f)), f);
+  const app = read("src/app.js") + read("src/util.js");
+  assert.doesNotMatch(app, /ConformeLexicon|verdictLabel|verdictSign|analyzeText|siteReport|frenchCandidates/);
+  assert.ok(app.length < 200000, "no word list hidden in the app");
+});
+
+test("every analysis goes through the Conforme server", () => {
+  const a = read("src/app.js");
+  for (const p of ["/v1/classify", "/v1/catalog", "/v1/site", "/v1/site/report", "/v1/certify"]) assert.ok(a.includes(p), p);
+  assert.match(read("index.html"), /connect-src[^;]*workers\.dev/);
+});
+
+test("certified reports are checked with the public key only", () => {
+  const v = read("src/verifier.js");
+  assert.match(v, /crypto\.subtle\.verify/); assert.doesNotMatch(v, /sign\(/);
+  const k = require("../src/config.js").reportKey;
+  assert.equal(k.crv, "P-256"); assert.ok(!k.d, "the report signing key never ships");
 });
 
 test("#4 / #5 / #6: prices and quantities live at Stripe, licences only come from Stripe's own records", () => {
-  const b = read("monitor/billing.js");
-  assert.match(b, /api\.stripe\.com\/v1\//);
   const merci = (read("src/app.js").match(/if\(h==="merci"\)\{[^}]*\}/) || [""])[0];
   assert.ok(merci, "merci route found");
   assert.doesNotMatch(merci, /applyLicence|settings\.licence/, "the thank-you page never grants a licence");

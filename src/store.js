@@ -80,6 +80,7 @@
       date: isNaN(Date.parse(a.date)) ? new Date().toISOString() : new Date(a.date).toISOString(),
       level: LEVELS.includes(a.level) ? a.level : "unknown", key: /^[a-zA-Z]{1,30}$/.test(a.key || "") ? a.key : null,
       name: str(a.name, 200), summary: cleanSummary(a.summary), details: cleanDetails(a.type, a.details),
+      ...(a.cert && /^[\w-]+\.[\w-]+$/.test(a.cert.token || "") && a.cert.token.length < 4000 ? { cert: { token: a.cert.token, id: str(a.cert.id, 40) } } : {}),
     }));
     const s = d.settings || {};
     return { companies, analyses, settings: { current: ids.has(s.current) ? s.current : companies[0].id, licence: str(s.licence, 2000), lang: s.lang === "en" ? "en" : s.lang === "fr" ? "fr" : "" } };

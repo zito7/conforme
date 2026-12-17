@@ -27,18 +27,6 @@ test("progress scores", () => {
   assert.equal(S.score({ type: "photo", level: "warn" }), 50);
 });
 
-test("the extension carries the same engine as the site", () => {
-  for (const f of ["lexicon.js", "conforme.js", "site.js"]) {
-    assert.equal(fs.readFileSync(path.join(__dirname, "..", "src", f), "utf8"), fs.readFileSync(path.join(__dirname, "..", "extension", "lib", f), "utf8"), f);
-  }
-});
-
-test("the extension manifest is valid MV3 with no blanket host access", () => {
-  const m = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "extension", "manifest.json"), "utf8"));
-  assert.equal(m.manifest_version, 3);
-  assert.ok(!m.host_permissions, "sites are requested one at a time");
-});
-
 test("delete my data really empties the workspace", async () => {
   const st = await S.load();
   st.companies[0].name = "À effacer";

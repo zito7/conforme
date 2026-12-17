@@ -9,6 +9,10 @@
     // 🧾 Stripe customer portal login (cancel, change card, invoices). TEST MODE links: replace with live ones at launch.
     portal: "https://billing.stripe.com/p/login/test_bJeaEQ7FEaBc3lP5Xg4gg00",
     contact: "https://lenzjoseph.com",
+    // 🔌 Conforme server (Cloudflare Worker). Replaced at deploy time.
+    api: "https://conforme-api.REPLACE.workers.dev",
+    // 🧾 public key that checks certified reports (verifier.html)
+    reportKey: {"kty":"EC","crv":"P-256","x":"3DoEDZFOb1BKRt9eVai12UvfcfeKZP9NJbtuNbvNC18","y":"jfZ942AZjoL4qiS6PoS1pIRpmnlzSu1dER8ur1gJpa8"},
   };
   if (typeof module !== "undefined" && module.exports) module.exports = CONFIG;
   else root.ConformeConfig = CONFIG;

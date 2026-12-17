@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data: https://*.workers.dev http://localhost:8787; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conforme — vérificateur Loi 96</title>
@@ -45,7 +45,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
    <div class="row"><a href="#espace" id="planBadge" class="badge">Essai</a><div class="lang" role="group" aria-label="Langue"><button data-l="fr" aria-pressed="true">FR</button> <button data-l="en" aria-pressed="false">EN</button></div></div>
   </div>
   <h1 data-i="h1">Vos étiquettes passent-elles la Loi 96 ?</h1>
-  <p data-i="lede">Prenez une photo d’un emballage ou d’une vitrine, collez un texte ou déposez l’export de votre boutique en ligne. Conforme repère chaque mot anglais qui n’a pas son équivalent français, en quelques secondes. Rien ne quitte votre ordinateur.</p>
+  <p data-i="lede">Prenez une photo d’un emballage ou d’une vitrine, collez un texte ou déposez l’export de votre boutique en ligne. Conforme repère chaque mot anglais qui n’a pas son équivalent français, en quelques secondes. Vos photos restent sur votre ordinateur : seuls les mots lus sont envoyés au serveur Conforme pour l’analyse.</p>
   <div class="fines">
    <div><b>3 000 $ – 30 000 $</b><small data-i="f1">d’amende par infraction pour une entreprise</small></div>
    <div><b>× 2 · × 3</b><small data-i="f2">en cas de récidive</small></div>
@@ -167,18 +167,16 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="pane" data-pane="site" hidden>
    <div class="card">
     <h3 style="font-size:22px;margin-bottom:8px" data-i="sh">Analyser un site complet</h3>
-    <p style="margin:0 0 10px" data-i="sp">Un navigateur ne peut pas lire un autre site tout seul. L’extension Conforme pour Chrome parcourt votre site, compare les pages anglaises et françaises, puis envoie le rapport ici.</p>
-    <ol class="steps">
-     <li><a href="conforme-extension.zip" download data-i="sx1">Télécharger l’extension</a><span data-i="sx1b"> et la décompresser.</span></li>
-     <li data-i="sx2">Dans Chrome, ouvrir chrome://extensions et activer le mode développeur.</li>
-     <li data-i="sx3">Cliquer « Charger l’extension non empaquetée » et choisir le dossier.</li>
-     <li data-i="sx4">Ouvrir votre site, cliquer l’icône Conforme, puis « Analyser ce site ».</li>
-    </ol>
-    <div class="row" style="margin-top:12px"><button id="siteDemo" data-i="sdemo">Voir un exemple de rapport</button>
-    <label class="btnlike"><input id="siteFile" type="file" accept=".json,application/json" hidden><span data-i="simp">Importer un fichier de résultats</span></label></div>
+    <p style="margin:0 0 10px" data-i="sp">Entrez l’adresse de votre site. Le serveur Conforme le parcourt, compare les pages anglaises et françaises et repère l’anglais oublié. Rien à installer.</p>
+    <form id="siteForm" class="row"><label for="surl" class="sr" data-i="surl">Adresse du site</label><input id="surl" type="text" inputmode="url" autocomplete="url" placeholder="www.votre-site.ca" style="flex:1 1 220px;width:auto">
+    <label for="smax" class="sr" data-i="smaxl">Pages au maximum</label><select id="smax" style="flex:0 1 150px;width:auto"><option value="10">10 pages</option><option value="50">50 pages</option><option value="200">200 pages</option><option value="1000">1 000 pages</option></select>
+    <button id="sgo" data-i="sgo">Analyser le site</button></form>
+    <div class="prog" id="sprog" hidden><i></i></div><p class="hint" id="sprogTxt" aria-live="polite"></p>
+    <p class="hint" data-i="sfree">Essai gratuit : 10 pages par jour. PME : 200 pages. Détaillants et agences : 1 000 pages.</p>
+    <div class="row" style="margin-top:12px"><button id="siteDemo" data-i="sdemo">Voir un exemple de rapport</button></div>
    </div>
    <div>
-    <div class="verdict v-unknown" id="sv"><h3 data-i="swait">Aucun site analysé</h3><p data-i="swaitp">Lancez l’extension ou ouvrez l’exemple.</p></div>
+    <div class="verdict v-unknown" id="sv"><h3 data-i="swait">Aucun site analysé</h3><p data-i="swaitp">Entrez une adresse ou ouvrez l’exemple.</p></div>
     <div class="card" id="sdetail" hidden>
      <div class="kpis" id="skpi"></div>
      <h4 data-i="smiss">Pages sans version française</h4><ul class="urls" id="smissing"></ul>
@@ -258,6 +256,7 @@ input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:2px s
 .lvl{display:inline-block;padding:2px 8px;border-radius:999px;color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
 .hact{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}.hact button{min-height:36px;padding:0 10px;font-size:14px}
 .danger{color:light-dark(#b3001f,#ff8a96)}.danger.solid{background:var(--red);color:#fff;border-color:var(--red)}
+.cert{border:2px solid #003da5;border-radius:8px;padding:8px 12px;margin:8px 0}
 .bktext{max-height:120px;overflow:auto;font-size:11px;background:var(--soft);padding:8px;border-radius:8px}
 #report{display:none}
 @page{margin:14mm}
@@ -301,9 +300,7 @@ input[type=text],select{width:100%;min-height:44px;padding:8px 10px;border:2px s
 <section id="report" aria-hidden="true"></section>
 <footer><div class="wrap">Conforme · Lenz Joseph · 2026 · <a href="confidentialite.html" style="color:inherit" data-i="conf">Confidentialité</a> · <a href="conditions.html" style="color:inherit" data-i="cgv2">Conditions d’utilisation et de vente</a></div></footer>
 
-<script src="src/lexicon.js"></script>
-<script src="src/conforme.js"></script>
-<script src="src/site.js"></script>
+<script src="src/util.js"></script>
 <script src="src/config.js"></script>
 <script src="src/licence.js"></script>
 <script src="src/store.js"></script>
