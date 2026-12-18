@@ -25,3 +25,20 @@ test("the site links to both legal pages and offers data deletion", () => {
   assert.ok(i.includes('href="confidentialite.html"') && i.includes('href="conditions.html"'));
   assert.ok(i.includes('id="wipe"'));
 });
+
+test("kids: the service is for businesses and adults, and the policy says so", () => {
+  assert.match(read("conditions.html"), /18 ans et plus/);
+  assert.match(read("confidentialite.html"), /moins de 14 ans/);
+});
+
+test("third-party code and data are credited with their licences", () => {
+  const n = read("THIRD-PARTY-NOTICES.md");
+  for (const must of ["Tesseract.js", "Apache-2.0", "Archivo", "Open Font License", "wordfreq", "CC BY-SA 4.0"]) assert.ok(n.includes(must), must);
+  for (const f of ["vendor/LICENSE-tesseract.js.md", "vendor/LICENSE-tesseract.js-core", "fonts/LICENSE-Archivo-OFL.txt"]) assert.ok(fs.existsSync(path.join(__dirname, "..", f)), f);
+  assert.match(read("conditions.html"), /wordfreq/);
+});
+
+test("every text field has a length limit", () => {
+  const i = read("index.html");
+  for (const id of ["coName", "markIn", "licIn", "surl", "ta"]) assert.match(i, new RegExp(`id="${id}"[^>]*maxlength="\\d+"`), id);
+});

@@ -141,7 +141,7 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
   <div class="pane" data-pane="text" hidden>
    <div class="card">
     <label for="ta" style="font-weight:700" data-i="tal">Collez une description, une page web, un menu…</label>
-    <textarea id="ta">Organic Maple Syrup — Grade A, amber color, rich taste. Sirop d’érable biologique. Keep refrigerated after opening. Product of Quebec.</textarea>
+    <textarea id="ta" maxlength="20000">Organic Maple Syrup — Grade A, amber color, rich taste. Sirop d’érable biologique. Keep refrigerated after opening. Product of Quebec.</textarea>
     <p class="hint" data-i="tah">L’analyse se fait pendant que vous tapez.</p>
    </div>
    <div>
@@ -168,7 +168,7 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
    <div class="card">
     <h3 style="font-size:22px;margin-bottom:8px" data-i="sh">Analyser un site complet</h3>
     <p style="margin:0 0 10px" data-i="sp">Entrez l’adresse de votre site. Le serveur Conforme le parcourt, compare les pages anglaises et françaises et repère l’anglais oublié. Rien à installer.</p>
-    <form id="siteForm" class="row"><label for="surl" class="sr" data-i="surl">Adresse du site</label><input id="surl" type="text" inputmode="url" autocomplete="url" placeholder="www.votre-site.ca" style="flex:1 1 220px;width:auto">
+    <form id="siteForm" class="row"><label for="surl" class="sr" data-i="surl">Adresse du site</label><input id="surl" type="text" maxlength="500" inputmode="url" autocomplete="url" placeholder="www.votre-site.ca" style="flex:1 1 220px;width:auto">
     <label for="smax" class="sr" data-i="smaxl">Pages au maximum</label><select id="smax" style="flex:0 1 150px;width:auto"><option value="10">10 pages</option><option value="50">50 pages</option><option value="200">200 pages</option><option value="1000">1 000 pages</option></select>
     <button id="sgo" data-i="sgo">Analyser le site</button></form>
     <div class="prog" id="sprog" hidden><i></i></div><p class="hint" id="sprogTxt" aria-live="polite"></p>
@@ -190,15 +190,15 @@ td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
    <div class="card">
     <h3 style="font-size:22px;margin-bottom:10px" data-i="eco">Votre entreprise</h3>
     <div class="row" id="coRow"><select id="coSel" aria-label="Entreprise"></select><button id="coAdd" data-i="coadd">+ Ajouter une entreprise</button><button id="coDel" data-i="codel">Supprimer</button></div>
-    <label for="coName" class="lbl" data-i="coname">Nom affiché sur les rapports</label><input id="coName" type="text" autocomplete="organization">
+    <label for="coName" class="lbl" data-i="coname">Nom affiché sur les rapports</label><input id="coName" type="text" autocomplete="organization" maxlength="200">
     <span class="lbl" data-i="cologo">Logo (rapports PDF)</span>
     <div class="row"><img id="coLogo" alt="" width="64" height="64" hidden><label class="btnlike"><input id="logoFile" type="file" accept="image/*" hidden><span data-i="logobtn">Choisir un logo</span></label><button id="logoDel" data-i="logodel" hidden>Retirer</button></div>
     <label for="markIn" class="lbl" data-i="marks">Vos marques de commerce</label>
     <p class="hint" style="margin:0 0 6px" data-i="marksh">Ces mots peuvent rester dans une autre langue : ils ne comptent jamais comme de l’anglais.</p>
-    <form class="row" id="markForm"><input id="markIn" type="text" placeholder="Maple Ridge" style="flex:1 1 180px;width:auto"><button data-i="markadd">Ajouter</button></form>
+    <form class="row" id="markForm"><input id="markIn" type="text" maxlength="80" placeholder="Maple Ridge" style="flex:1 1 180px;width:auto"><button data-i="markadd">Ajouter</button></form>
     <div class="chips" id="markList"></div>
     <h3 style="font-size:22px;margin:22px 0 8px" data-i="lic">Licence</h3>
-    <form class="row" id="licForm"><input id="licIn" type="text" placeholder="eyJj…" aria-label="Licence" style="flex:1 1 220px;width:auto"><button data-i="licbtn">Activer</button></form>
+    <form class="row" id="licForm"><input id="licIn" type="text" maxlength="3000" placeholder="eyJj…" aria-label="Licence" style="flex:1 1 220px;width:auto"><button data-i="licbtn">Activer</button></form>
     <p class="hint" id="licMsg" aria-live="polite"></p>
     <a id="portal" class="btnlike" href="#" target="_blank" rel="noopener" hidden data-i="portal">Gérer mon abonnement (carte, factures, annulation)</a>
     <h3 style="font-size:22px;margin:22px 0 8px" data-i="bk">Sauvegarde</h3>
